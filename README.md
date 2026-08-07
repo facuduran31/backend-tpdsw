@@ -95,7 +95,8 @@ DB_USER=root\
 DB_PASSWORD=tu_password\
 DB_NAME=encargados\
 PORT=3000\
-JWT_SECRET=secret
+JWT_SECRET=secret\
+CORS_ORIGIN=http://localhost:4200
 
 ### 5. Frontend
 

@@ -21,7 +21,8 @@ const { files } = require('./src/database/schema');
 // Middlewares
 app.use(express.json());
 app.use(morgan('dev'));
-app.use(cors());
+const corsOrigins = (process.env.CORS_ORIGIN || 'http://localhost:4200').split(',');
+app.use(cors({ origin: corsOrigins }));
 
 // Rutas
 app.use('/api/', maquinasvirtualesRouter);
@@ -39,10 +40,21 @@ const storage = multer.diskStorage({
         callBack(null, 'uploads')
     },
     filename: (req, file, callBack) => {
-        callBack(null, file.originalname)
+        const nombreSeguro = file.originalname.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+        callBack(null, Date.now() + '-' + nombreSeguro)
     }
 })
-const upload = multer({ storage: storage })
+const upload = multer({
+    storage: storage,
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, callBack) => {
+        if (file.mimetype.startsWith('image/')) {
+            callBack(null, true);
+        } else {
+            callBack(new Error('Solo se permiten imágenes'));
+        }
+    },
+})
 
 // Rutas
 app.get("/upload", async (req, res) => {
