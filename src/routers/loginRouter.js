@@ -1,23 +1,20 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const connection = require('../database/db');
+const UsuarioModel = require('../models/docentesModel');
 const SECRET_KEY = "claveSecreta";
 const routerLogin = express.Router();
 
-routerLogin.post('/', (req, res) => {
+routerLogin.post('/', async (req, res) => {
   const { email, password } = req.body;
 
-  // Verificar credenciales y tipo de usuario
-  connection.query('SELECT * FROM usuario WHERE email = ? AND password = ?', [email, password], (err, results) => {
-    if (err) {
-      return res.status(500).json({ error: 'Error al verificar las credenciales.' });
-    }
+  try {
+    const results = await UsuarioModel.getByEmailYPassword(email, password);
 
     if (results.length === 0) {
       return res.status(401).json({ error: 'No se encontró ningún usuario con esas credenciales.' });
     }
 
-    let usuarioAutenticado = results[0];
+    const usuarioAutenticado = results[0];
 
     // Generar y enviar token
     jwt.sign(usuarioAutenticado, SECRET_KEY, { expiresIn: '24h' }, (err, token) => {
@@ -27,7 +24,9 @@ routerLogin.post('/', (req, res) => {
 
       res.json({ token, usuarioAutenticado });
     });
-  });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al verificar las credenciales.' });
+  }
 });
 
 routerLogin.get('/verify', (req, res) => {

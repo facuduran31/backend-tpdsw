@@ -1,59 +1,52 @@
 const DocenteModel = require('../models/docentesModel');
 
 class DocenteController {
-  getAllDocentes(req, res){
-    DocenteModel.getAllDocentes((err, docentes) => {
-      if(err){
-        res.status(500).json({ error: 'Error al obtener los docentes', detalle: err });
-      } else {
-        res.json(docentes);
-      }
-    })
+  async getAllDocentes(req, res) {
+    try {
+      const docentes = await DocenteModel.getAllDocentes();
+      res.json(docentes);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener los docentes' });
+    }
   }
 
-  getDocenteByLegajo(req, res){
-    const id = req.params.id;
-    DocenteModel.getDocenteByLegajo(id, (err, docente) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al obtener el docente' });
-      } else {
-        res.json(docente[0]);
+  async getDocenteByLegajo(req, res) {
+    try {
+      const [docente] = await DocenteModel.getDocenteByLegajo(req.params.id);
+      if (!docente) {
+        return res.status(404).json({ error: 'Docente no encontrado' });
       }
-    });
+      res.json(docente);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener el docente' });
+    }
   }
 
-  createDocente(req, res){
-    const docente = req.body;
-    DocenteModel.createDocente(docente, (err, docente) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al crear el docente' });
-      } else {
-        res.json(docente);
-      }
-    });
+  async createDocente(req, res) {
+    try {
+      const resultado = await DocenteModel.createDocente(req.body);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al crear el docente' });
+    }
   }
 
-  updateDocente(req, res){
-    const id = req.params.id;
-    const docente = req.body;
-    DocenteModel.updateDocente(id, docente, (err, docente) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al actualizar el docente' });
-      } else {
-        res.json(docente);
-      }
-    });
+  async updateDocente(req, res) {
+    try {
+      const resultado = await DocenteModel.updateDocente(req.params.id, req.body);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al actualizar el docente' });
+    }
   }
 
-  deleteDocente(req, res){
-    const id = req.params.id;
-    DocenteModel.deleteDocente(id, (err, docente) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al eliminar el docente' });
-      } else {
-        res.json(docente);
-      }
-    });
+  async deleteDocente(req, res) {
+    try {
+      const resultado = await DocenteModel.deleteDocente(req.params.id);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al eliminar el docente' });
+    }
   }
 }
 
