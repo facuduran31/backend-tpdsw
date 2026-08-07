@@ -1,40 +1,37 @@
-const db = require('../database/db.js');
+const { eq } = require('drizzle-orm');
+const { db } = require('../database/client');
+const { maquinavirtual } = require('../database/schema');
 
 class MaquinaVirtualModel {
-  getAllMaquinasvirtuales(callback) {
-    db.query('SELECT * FROM maquinavirtual', callback);
+  getAllMaquinasvirtuales() {
+    return db.select().from(maquinavirtual);
   }
 
-  getMaquinavirtualById(id, callback) {
-    db.query(
-      'SELECT * FROM maquinavirtual WHERE idMaquinaVirtual = ?', 
-      [id], 
-      callback
-    );
+  getMaquinavirtualById(id) {
+    return db.select().from(maquinavirtual).where(eq(maquinavirtual.idMaquinaVirtual, id));
   }
 
-  createMaquinavirtual(maquinavirtual, callback) {
-    db.query(
-      'INSERT INTO maquinavirtual (sistemaOperativo, materias, programas) VALUES (?, ?, ?)',
-      [maquinavirtual.sistemaOperativo, maquinavirtual.materias, maquinavirtual.programas],
-      callback
-    );
+  createMaquinavirtual(datos) {
+    return db.insert(maquinavirtual).values({
+      sistemaOperativo: datos.sistemaOperativo,
+      materias: datos.materias,
+      programas: datos.programas,
+    });
   }
 
-  updateMaquinavirtual(id, maquinavirtual, callback) {
-    db.query(
-      'UPDATE maquinavirtual SET sistemaOperativo = ?, materias = ?, programas = ? WHERE idMaquinaVirtual = ?',
-      [maquinavirtual.sistemaOperativo, maquinavirtual.materias, maquinavirtual.programas, id],
-      callback
-    );
+  updateMaquinavirtual(id, datos) {
+    return db
+      .update(maquinavirtual)
+      .set({
+        sistemaOperativo: datos.sistemaOperativo,
+        materias: datos.materias,
+        programas: datos.programas,
+      })
+      .where(eq(maquinavirtual.idMaquinaVirtual, id));
   }
 
-  deleteMaquinavirtual(id, callback) {
-    db.query(
-      'DELETE FROM maquinavirtual WHERE idMaquinaVirtual = ?',
-      [id],
-      callback
-    );
+  deleteMaquinavirtual(id) {
+    return db.delete(maquinavirtual).where(eq(maquinavirtual.idMaquinaVirtual, id));
   }
 }
 

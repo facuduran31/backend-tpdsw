@@ -1,59 +1,52 @@
 const MaquinaVirtualModel = require('../models/maquinasvirtualesModel');
 
 class MaquinavirtualController {
-  getAllMaquinasvirtuales(req, res){
-    MaquinaVirtualModel.getAllMaquinasvirtuales((err, maquinasvirtuales) => {
-      if(err){
-        res.status(500).json({ error: 'Error al obtener las maquinas virtuales', detalle: err });
-      } else {
-        res.json(maquinasvirtuales);
-      }
-    })
+  async getAllMaquinasvirtuales(req, res) {
+    try {
+      const maquinasvirtuales = await MaquinaVirtualModel.getAllMaquinasvirtuales();
+      res.json(maquinasvirtuales);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener las maquinas virtuales' });
+    }
   }
 
-  getMaquinavirtualById(req, res){
-    const id = req.params.id;
-    MaquinaVirtualModel.getMaquinavirtualById(id, (err, maquinavirtual) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al obtener la maquina virtual' });
-      } else {
-        res.json(maquinavirtual[0]);
+  async getMaquinavirtualById(req, res) {
+    try {
+      const [maquinavirtual] = await MaquinaVirtualModel.getMaquinavirtualById(req.params.id);
+      if (!maquinavirtual) {
+        return res.status(404).json({ error: 'Maquina virtual no encontrada' });
       }
-    });
+      res.json(maquinavirtual);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener la maquina virtual' });
+    }
   }
 
-  createMaquinavirtual(req, res){
-    const maquinavirtual = req.body;
-    MaquinaVirtualModel.createMaquinavirtual(maquinavirtual, (err, maquinavirtual) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al crear la maquina virtual' });
-      } else {
-        res.json(maquinavirtual);
-      }
-    });
+  async createMaquinavirtual(req, res) {
+    try {
+      const resultado = await MaquinaVirtualModel.createMaquinavirtual(req.body);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al crear la maquina virtual' });
+    }
   }
 
-  updateMaquinavirtual(req, res){
-    const id = req.params.id;
-    const maquinavirtual = req.body;
-    MaquinaVirtualModel.updateMaquinavirtual(id, maquinavirtual, (err, maquinavirtual) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al actualizar la maquina virtual' });
-      } else {
-        res.json(maquinavirtual);
-      }
-    });
+  async updateMaquinavirtual(req, res) {
+    try {
+      const resultado = await MaquinaVirtualModel.updateMaquinavirtual(req.params.id, req.body);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al actualizar la maquina virtual' });
+    }
   }
 
-  deleteMaquinavirtual(req, res){
-    const id = req.params.id;
-    MaquinaVirtualModel.deleteMaquinavirtual(id, (err, maquinavirtual) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al eliminar la maquina virtual' });
-      } else {
-        res.json(maquinavirtual);
-      }
-    });
+  async deleteMaquinavirtual(req, res) {
+    try {
+      const resultado = await MaquinaVirtualModel.deleteMaquinavirtual(req.params.id);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al eliminar la maquina virtual' });
+    }
   }
 }
 
