@@ -92,8 +92,13 @@ class RequerimientoController {
     const id = req.params.id;
     const requerimientoNuevo = req.body;
     const { legajo, tipoUsuario } = req.usuarioAutenticado;
-    requerimientoNuevo.fechaInicio = new Date(requerimientoNuevo.fechaInicio);
-    requerimientoNuevo.fechaFin = new Date(requerimientoNuevo.fechaFin);
+
+    if (requerimientoNuevo.fechaInicio) {
+      requerimientoNuevo.fechaInicio = new Date(requerimientoNuevo.fechaInicio);
+    }
+    if (requerimientoNuevo.fechaFin) {
+      requerimientoNuevo.fechaFin = new Date(requerimientoNuevo.fechaFin);
+    }
 
     try {
       const [requerimientoViejo] = await RequerimientoModel.getRequerimientoById(id);
@@ -103,6 +108,12 @@ class RequerimientoController {
 
       if (tipoUsuario !== 'Encargado' && legajo !== requerimientoViejo.legajoDocente) {
         return res.status(403).json({ error: 'No tiene permisos para modificar este requerimiento' });
+      }
+
+      if (tipoUsuario !== 'Encargado') {
+        requerimientoNuevo.estado = requerimientoViejo.estado;
+        requerimientoNuevo.legajoEncargado = requerimientoViejo.legajoEncargado;
+        requerimientoNuevo.comentarioEncargado = requerimientoViejo.comentarioEncargado;
       }
 
       const actualizado = await RequerimientoModel.updateRequerimiento(id, requerimientoNuevo);
