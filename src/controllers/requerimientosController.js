@@ -1,10 +1,9 @@
-const { env } = require("process");
-const RequerimientoModel = require("../models/requerimientosModel");
-const DocenteModel = require("../models/docentesModel");
-const nodemailer = require("nodemailer");
+const RequerimientoModel = require('../models/requerimientosModel');
+const DocenteModel = require('../models/docentesModel');
+const nodemailer = require('nodemailer');
 
 const transporter = nodemailer.createTransport({
-  host: "smtp.frro.utn.edu.ar",
+  host: 'smtp.frro.utn.edu.ar',
   port: 587,
   secure: false,
   auth: {
@@ -16,152 +15,104 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+async function notificarCambioDeEstado(requerimientoViejo, requerimientoNuevo) {
+  const [docente] = await DocenteModel.getDocenteByLegajo(requerimientoViejo.legajoDocente);
+
+  if (!docente || !docente.email) {
+    return false;
+  }
+
+  try {
+    await transporter.sendMail({
+      from: process.env.MAIL_USER,
+      to: docente.email,
+      subject: 'Actualización de requerimiento',
+      html: `
+        <h3>Tu requerimiento fue actualizado</h3>
+        <p><b>Estado anterior:</b> ${requerimientoViejo.estado}</p>
+        <p><b>Nuevo estado:</b> ${requerimientoNuevo.estado}</p>
+        <p><b>Comentario:</b> ${requerimientoNuevo.comentarioEncargado || 'Sin comentario'}</p>
+      `,
+    });
+    return true;
+  } catch (e) {
+    console.error('Error enviando mail:', e);
+    return false;
+  }
+}
+
 class RequerimientoController {
-  formatearFechas(requerimientos) {
-    requerimientos.forEach((requerimiento) => {
-      requerimiento.fechaInicio = requerimiento.fechaInicio
-        .toISOString()
-        .slice(0, 10);
-      requerimiento.fechaFin = requerimiento.fechaFin
-        .toISOString()
-        .slice(0, 10);
-    });
+  async getAllRequerimientos(req, res) {
+    try {
+      const requerimientos = await RequerimientoModel.getAllRequerimientos();
+      res.json(requerimientos);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener los requerimientos' });
+    }
   }
 
-  getAllRequerimientos(req, res) {
-    RequerimientoModel.getAllRequerimientos((err, requerimientos) => {
-      if (err) {
-        res
-          .status(500)
-          .json({ error: "Error al obtener los requerimientos", detalle: err });
-      } else {
-        res.json(requerimientos);
+  async getRequerimientoById(req, res) {
+    try {
+      const [requerimiento] = await RequerimientoModel.getRequerimientoById(req.params.id);
+      if (!requerimiento) {
+        return res.status(404).json({ error: 'Requerimiento no encontrado' });
       }
-    });
+      res.json(requerimiento);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener el requerimiento' });
+    }
   }
 
-  getRequerimientoById(req, res) {
-    const id = req.params.id;
-    RequerimientoModel.getRequerimientoById(id, (err, requerimiento) => {
-      if (err) {
-        res.status(500).json({ error: "Error al obtener el requerimiento" });
-      } else {
-        res.json(requerimiento[0]);
-      }
-    });
+  async getRequerimientoByIdDocente(req, res) {
+    try {
+      const requerimientos = await RequerimientoModel.getRequerimientoByIdDocente(req.params.id);
+      res.json(requerimientos);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener el requerimiento' });
+    }
   }
 
-  getRequerimientoByIdDocente(req, res) {
-    const id = req.params.id;
-    RequerimientoModel.getRequerimientoByIdDocente(
-      id,
-      (err, requerimientos) => {
-        if (err) {
-          res.status(500).json({ error: "Error al obtener el requerimiento" });
-        } else {
-          res.json(requerimientos);
-        }
-      },
-    );
+  async createRequerimiento(req, res) {
+    try {
+      const resultado = await RequerimientoModel.createRequerimiento(req.body);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al crear el requerimiento' });
+    }
   }
 
-  createRequerimiento(req, res) {
-    const requerimiento = req.body;
-    RequerimientoModel.createRequerimiento(
-      requerimiento,
-      (err, requerimiento) => {
-        if (err) {
-          res.status(500).json({ error: "Error al crear el requerimiento" });
-        } else {
-          res.json(requerimiento);
-        }
-      },
-    );
-  }
-
-  updateRequerimiento(req, res) {
+  async updateRequerimiento(req, res) {
     const id = req.params.id;
     const requerimientoNuevo = req.body;
-
     requerimientoNuevo.fechaInicio = new Date(requerimientoNuevo.fechaInicio);
     requerimientoNuevo.fechaFin = new Date(requerimientoNuevo.fechaFin);
 
-    RequerimientoModel.getRequerimientoById(id, (err, requerimientoViejo) => {
-      requerimientoViejo = requerimientoViejo[0];
-
-      if (err || !requerimientoViejo) {
-        return res
-          .status(500)
-          .json({ error: "Error al obtener el requerimiento anterior" });
+    try {
+      const [requerimientoViejo] = await RequerimientoModel.getRequerimientoById(id);
+      if (!requerimientoViejo) {
+        return res.status(404).json({ error: 'Requerimiento no encontrado' });
       }
 
-      RequerimientoModel.updateRequerimiento(
-        id,
-        requerimientoNuevo,
-        (err, actualizado) => {
-          if (err) {
-            return res
-              .status(500)
-              .json({ error: "Error al actualizar el requerimiento" });
-          }
+      const actualizado = await RequerimientoModel.updateRequerimiento(id, requerimientoNuevo);
 
-          if (requerimientoViejo.estado !== requerimientoNuevo.estado) {
-            DocenteModel.getDocenteByLegajo(
-              requerimientoViejo.legajoDocente,
-              async (err, results) => {
-                let mailEnviado = false;
+      if (requerimientoViejo.estado === requerimientoNuevo.estado) {
+        return res.json({ requerimiento: actualizado, mailEnviado: false });
+      }
 
-                if (!err && results && results.length > 0) {
-                  const docente = results[0];
-
-                  if (docente.email) {
-                    try {
-                      await transporter.sendMail({
-                        from: process.env.MAIL_USER,
-                        to: docente.email,
-                        subject: "Actualización de requerimiento",
-                        html: `
-                    <h3>Tu requerimiento fue actualizado</h3>
-                    <p><b>Estado anterior:</b> ${requerimientoViejo.estado}</p>
-                    <p><b>Nuevo estado:</b> ${requerimientoNuevo.estado}</p>
-                    <p><b>Comentario:</b> ${requerimientoNuevo.comentarioEncargado || "Sin comentario"}</p>
-                  `,
-                      });
-                      mailEnviado = true;
-                    } catch (e) {
-                      console.error("Error enviando mail:", e);
-                    }
-                  }
-                }
-
-                console.log(mailEnviado);
-
-                return res.json({
-                  requerimiento: actualizado,
-                  mailEnviado: mailEnviado,
-                });
-              },
-            );
-          } else {
-            return res.json({
-              requerimiento: actualizado,
-              mailEnviado: false,
-            });
-          }
-        },
-      );
-    });
+      const mailEnviado = await notificarCambioDeEstado(requerimientoViejo, requerimientoNuevo);
+      res.json({ requerimiento: actualizado, mailEnviado });
+    } catch (err) {
+      res.status(500).json({ error: 'Error al actualizar el requerimiento' });
+    }
   }
 
-  deleteRequerimiento(req, res) {
-    const id = req.params.id;
-    RequerimientoModel.deleteRequerimiento(id, (err, requerimiento) => {
-      if (err) {
-        res.status(500).json({ error: "Error al eliminar el requerimiento" });
-      } else {
-        res.json(requerimiento);
-      }
-    });
+  async deleteRequerimiento(req, res) {
+    try {
+      const resultado = await RequerimientoModel.deleteRequerimiento(req.params.id);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al eliminar el requerimiento' });
+    }
   }
 }
 

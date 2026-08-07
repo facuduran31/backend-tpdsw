@@ -1,68 +1,69 @@
-const db = require('../database/db.js');
+const { eq } = require('drizzle-orm');
+const { db } = require('../database/client');
+const { requerimiento } = require('../database/schema');
 
 class RequerimientoModel {
-
-  getAllRequerimientos(callback) {
-    db.query('SELECT * FROM requerimiento', callback);
+  getAllRequerimientos() {
+    return db.select().from(requerimiento);
   }
 
-  getRequerimientoById(id, callback) {
-    db.query(
-      'SELECT * FROM requerimiento WHERE idRequerimiento = ?', 
-      [id], 
-      callback
-    );
+  getRequerimientoById(id) {
+    return db.select().from(requerimiento).where(eq(requerimiento.idRequerimiento, id));
   }
 
-  getRequerimientoByIdDocente(id, callback) {
-    db.query(
-      'SELECT * FROM requerimiento WHERE legajoDocente = ?', 
-      [id], 
-      callback
-    );
+  getRequerimientoByIdDocente(legajoDocente) {
+    return db.select().from(requerimiento).where(eq(requerimiento.legajoDocente, legajoDocente));
   }
 
-  createRequerimiento(requerimiento, callback) {
-    db.query(
-      'INSERT INTO requerimiento (tipoRequerimiento, estado, comentarioEncargado, legajoEncargado, legajoDocente, hdmi, vga, mouse, idrequerimiento, fechaInicio, fechaFin, horaInicio, horaFin, materia, zapatilla, proyector, tipoReserva, descripcion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [
-        requerimiento.tipoRequerimiento,
-        requerimiento.estado,
-        requerimiento.comentarioEncargado,
-        requerimiento.legajoEncargado,
-        requerimiento.legajoDocente,
-        requerimiento.hdmi ? 1 : 0,
-        requerimiento.vga ? 1 : 0,
-        requerimiento.mouse ? 1 : 0,
-        requerimiento.idrequerimiento,
-        requerimiento.fechaInicio,
-        requerimiento.fechaFin,
-        requerimiento.horaInicio,
-        requerimiento.horaFin,
-        requerimiento.materia,
-        requerimiento.zapatilla ? 1 : 0,
-        requerimiento.proyector ? 1 : 0,
-        requerimiento.tipoReserva,
-        requerimiento.descripcion,
-      ],
-      callback
-    );
+  createRequerimiento(datos) {
+    return db.insert(requerimiento).values({
+      tipoRequerimiento: datos.tipoRequerimiento,
+      estado: datos.estado,
+      comentarioEncargado: datos.comentarioEncargado,
+      legajoEncargado: datos.legajoEncargado,
+      legajoDocente: datos.legajoDocente,
+      hdmi: datos.hdmi ? 1 : 0,
+      vga: datos.vga ? 1 : 0,
+      mouse: datos.mouse ? 1 : 0,
+      fechaInicio: datos.fechaInicio,
+      fechaFin: datos.fechaFin,
+      horaInicio: datos.horaInicio,
+      horaFin: datos.horaFin,
+      materia: datos.materia,
+      zapatilla: datos.zapatilla ? 1 : 0,
+      proyector: datos.proyector ? 1 : 0,
+      tipoReserva: datos.tipoReserva,
+      descripcion: datos.descripcion,
+    });
   }
 
-  updateRequerimiento(id, requerimiento, callback) {
-    db.query(
-      'UPDATE requerimiento SET tipoRequerimiento = ?, estado = ?, comentarioEncargado = ?, legajoEncargado = ?, legajoDocente = ?, hdmi = ?, vga = ?, mouse = ?, fechaInicio = ?, fechaFin = ?, horaInicio = ?, horaFin = ?, materia = ?, zapatilla = ?, proyector = ?, tipoReserva = ?, descripcion = ? WHERE idRequerimiento = ?',
-      [requerimiento.tipoRequerimiento, requerimiento.estado, requerimiento.comentarioEncargado, requerimiento.legajoEncargado, requerimiento.legajoDocente, requerimiento.hdmi, requerimiento.vga, requerimiento.mouse, requerimiento.fechaInicio, requerimiento.fechaFin, requerimiento.horaInicio, requerimiento.horaFin, requerimiento.materia, requerimiento.zapatilla, requerimiento.proyector, requerimiento.tipoReserva, requerimiento.descripcion, id],
-      callback
-    );
+  updateRequerimiento(id, datos) {
+    return db
+      .update(requerimiento)
+      .set({
+        tipoRequerimiento: datos.tipoRequerimiento,
+        estado: datos.estado,
+        comentarioEncargado: datos.comentarioEncargado,
+        legajoEncargado: datos.legajoEncargado,
+        legajoDocente: datos.legajoDocente,
+        hdmi: datos.hdmi,
+        vga: datos.vga,
+        mouse: datos.mouse,
+        fechaInicio: datos.fechaInicio,
+        fechaFin: datos.fechaFin,
+        horaInicio: datos.horaInicio,
+        horaFin: datos.horaFin,
+        materia: datos.materia,
+        zapatilla: datos.zapatilla,
+        proyector: datos.proyector,
+        tipoReserva: datos.tipoReserva,
+        descripcion: datos.descripcion,
+      })
+      .where(eq(requerimiento.idRequerimiento, id));
   }
 
-  deleteRequerimiento(id, callback) {
-    db.query(
-      'DELETE FROM requerimiento WHERE idRequerimiento = ?',
-      [id],
-      callback
-    );
+  deleteRequerimiento(id) {
+    return db.delete(requerimiento).where(eq(requerimiento.idRequerimiento, id));
   }
 }
 
