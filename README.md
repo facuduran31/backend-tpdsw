@@ -1,5 +1,7 @@
 # Propuesta TP DSW
 
+Documentación ampliada (API, evidencia de tests, seguimiento): [docs/](./docs/README.md)
+
 ## Grupo
 
 ### Integrantes
