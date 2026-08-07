@@ -1,4 +1,5 @@
-const { eq, and } = require('drizzle-orm');
+const bcrypt = require('bcryptjs');
+const { eq } = require('drizzle-orm');
 const { db } = require('../database/client');
 const { usuario } = require('../database/schema');
 
@@ -11,19 +12,21 @@ class UsuarioModel {
     return db.select().from(usuario).where(eq(usuario.legajo, legajo));
   }
 
-  getByEmailYPassword(email, password) {
-    return db
-      .select()
-      .from(usuario)
-      .where(and(eq(usuario.email, email), eq(usuario.password, password)));
+  getByEmail(email) {
+    return db.select().from(usuario).where(eq(usuario.email, email));
   }
 
-  createDocente(datos) {
-    return db.insert(usuario).values(datos);
+  async createDocente(datos) {
+    const passwordHasheada = await bcrypt.hash(datos.password, 10);
+    return db.insert(usuario).values({ ...datos, password: passwordHasheada });
   }
 
-  updateDocente(legajo, datos) {
-    return db.update(usuario).set(datos).where(eq(usuario.legajo, legajo));
+  async updateDocente(legajo, datos) {
+    const datosActualizados = { ...datos };
+    if (datosActualizados.password) {
+      datosActualizados.password = await bcrypt.hash(datosActualizados.password, 10);
+    }
+    return db.update(usuario).set(datosActualizados).where(eq(usuario.legajo, legajo));
   }
 
   deleteDocente(legajo) {

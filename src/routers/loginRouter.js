@@ -1,5 +1,6 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const UsuarioModel = require('../models/docentesModel');
 const SECRET_KEY = process.env.JWT_SECRET;
 const routerLogin = express.Router();
@@ -8,13 +9,13 @@ routerLogin.post('/', async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    const results = await UsuarioModel.getByEmailYPassword(email, password);
+    const [usuarioEncontrado] = await UsuarioModel.getByEmail(email);
 
-    if (results.length === 0) {
+    if (!usuarioEncontrado || !(await bcrypt.compare(password, usuarioEncontrado.password))) {
       return res.status(401).json({ error: 'No se encontró ningún usuario con esas credenciales.' });
     }
 
-    const { password: _password, ...usuarioAutenticado } = results[0];
+    const { password: _password, ...usuarioAutenticado } = usuarioEncontrado;
 
     // Generar y enviar token
     jwt.sign(usuarioAutenticado, SECRET_KEY, { expiresIn: '24h' }, (err, token) => {
