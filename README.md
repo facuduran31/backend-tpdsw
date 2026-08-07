@@ -41,15 +41,18 @@ y máquinas virtuales.
 | **CUU/Epic** | 1. Registrar requerimiento.<br>2. Atender requerimiento. |
 
 
+### Alcance Adicional para Aprobación
+
+| Requerimiento | Detalle |
+| :--- | :--- |
+| **CRUD completo** | CRUD de todas las clases de negocio: Usuario, Laboratorio, Computadora, Máquina Virtual, Requerimiento. |
+| **CUU/Epic** | 3. Cancelar reserva. |
+
 ### Alcance Adicional Voluntario
 
-Adicionales para Aprobación 
-
- | Requerimiento | Detalle |
+| Requerimiento | Detalle |
 | :--- | :--- |
-| **CRUD SIMPLE** | 1. Cancelar reserva
-|**CUU/Epic** |1. Cancelar reserva. |
-|**Otros** |1. Notificación de estado final de reserva vía mail.|
+| **Otros** | 1. Notificación de estado final de reserva vía mail. |
 
 ## EJECUCIÓN
 
