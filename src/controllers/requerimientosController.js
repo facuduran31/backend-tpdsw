@@ -73,8 +73,15 @@ class RequerimientoController {
   }
 
   async createRequerimiento(req, res) {
+    const { legajo, tipoUsuario } = req.usuarioAutenticado;
+    const requerimientoNuevo = req.body;
+
+    if (tipoUsuario !== 'Encargado') {
+      requerimientoNuevo.legajoDocente = legajo;
+    }
+
     try {
-      const resultado = await RequerimientoModel.createRequerimiento(req.body);
+      const resultado = await RequerimientoModel.createRequerimiento(requerimientoNuevo);
       res.json(resultado);
     } catch (err) {
       res.status(500).json({ error: 'Error al crear el requerimiento' });
@@ -84,6 +91,7 @@ class RequerimientoController {
   async updateRequerimiento(req, res) {
     const id = req.params.id;
     const requerimientoNuevo = req.body;
+    const { legajo, tipoUsuario } = req.usuarioAutenticado;
     requerimientoNuevo.fechaInicio = new Date(requerimientoNuevo.fechaInicio);
     requerimientoNuevo.fechaFin = new Date(requerimientoNuevo.fechaFin);
 
@@ -91,6 +99,10 @@ class RequerimientoController {
       const [requerimientoViejo] = await RequerimientoModel.getRequerimientoById(id);
       if (!requerimientoViejo) {
         return res.status(404).json({ error: 'Requerimiento no encontrado' });
+      }
+
+      if (tipoUsuario !== 'Encargado' && legajo !== requerimientoViejo.legajoDocente) {
+        return res.status(403).json({ error: 'No tiene permisos para modificar este requerimiento' });
       }
 
       const actualizado = await RequerimientoModel.updateRequerimiento(id, requerimientoNuevo);
@@ -107,8 +119,20 @@ class RequerimientoController {
   }
 
   async deleteRequerimiento(req, res) {
+    const id = req.params.id;
+    const { legajo, tipoUsuario } = req.usuarioAutenticado;
+
     try {
-      const resultado = await RequerimientoModel.deleteRequerimiento(req.params.id);
+      const [requerimiento] = await RequerimientoModel.getRequerimientoById(id);
+      if (!requerimiento) {
+        return res.status(404).json({ error: 'Requerimiento no encontrado' });
+      }
+
+      if (tipoUsuario !== 'Encargado' && legajo !== requerimiento.legajoDocente) {
+        return res.status(403).json({ error: 'No tiene permisos para eliminar este requerimiento' });
+      }
+
+      const resultado = await RequerimientoModel.deleteRequerimiento(id);
       res.json(resultado);
     } catch (err) {
       res.status(500).json({ error: 'Error al eliminar el requerimiento' });

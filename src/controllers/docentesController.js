@@ -23,6 +23,10 @@ class DocenteController {
   }
 
   async createDocente(req, res) {
+    if (req.usuarioAutenticado.tipoUsuario !== 'Encargado') {
+      return res.status(403).json({ error: 'No tiene permisos para crear usuarios' });
+    }
+
     try {
       const resultado = await DocenteModel.createDocente(req.body);
       res.json(resultado);
@@ -32,8 +36,20 @@ class DocenteController {
   }
 
   async updateDocente(req, res) {
+    const { legajo, tipoUsuario } = req.usuarioAutenticado;
+    const legajoObjetivo = req.params.id;
+
+    if (tipoUsuario !== 'Encargado' && legajo !== legajoObjetivo) {
+      return res.status(403).json({ error: 'No tiene permisos para modificar este usuario' });
+    }
+
+    const datos = { ...req.body };
+    if (tipoUsuario !== 'Encargado') {
+      delete datos.tipoUsuario;
+    }
+
     try {
-      const resultado = await DocenteModel.updateDocente(req.params.id, req.body);
+      const resultado = await DocenteModel.updateDocente(legajoObjetivo, datos);
       res.json(resultado);
     } catch (err) {
       res.status(500).json({ error: 'Error al actualizar el docente' });
@@ -41,6 +57,10 @@ class DocenteController {
   }
 
   async deleteDocente(req, res) {
+    if (req.usuarioAutenticado.tipoUsuario !== 'Encargado') {
+      return res.status(403).json({ error: 'No tiene permisos para eliminar usuarios' });
+    }
+
     try {
       const resultado = await DocenteModel.deleteDocente(req.params.id);
       res.json(resultado);
