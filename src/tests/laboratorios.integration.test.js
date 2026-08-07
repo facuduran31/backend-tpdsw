@@ -1,7 +1,5 @@
 jest.mock('../models/laboratoriosModel', () => ({
-  getAllLaboratorios: jest.fn((callback) => {
-    callback(null, [{ id: 1, nombre: 'Lab 1' }]);
-  })
+  getAllLaboratorios: jest.fn().mockResolvedValue([{ id: 1, nombre: 'Lab 1' }])
 }));
 
 const request = require('supertest');

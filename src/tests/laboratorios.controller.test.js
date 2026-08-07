@@ -5,16 +5,14 @@ jest.mock('../models/laboratoriosModel');
 
 describe('LaboratorioController - getAllLaboratorios', () => {
 
-  it('debe devolver lista de laboratorios', () => {
+  it('debe devolver lista de laboratorios', async () => {
 
     const mockLaboratorios = [
       { id: 1, nombre: 'Lab 1' },
       { id: 2, nombre: 'Lab 2' }
     ];
 
-    LaboratorioModel.getAllLaboratorios.mockImplementation((callback) => {
-      callback(null, mockLaboratorios);
-    });
+    LaboratorioModel.getAllLaboratorios.mockResolvedValue(mockLaboratorios);
 
     const req = {};
 
@@ -23,7 +21,7 @@ describe('LaboratorioController - getAllLaboratorios', () => {
       status: jest.fn().mockReturnThis()
     };
 
-    LaboratorioController.getAllLaboratorios(req, res);
+    await LaboratorioController.getAllLaboratorios(req, res);
 
     expect(res.json).toHaveBeenCalledWith(mockLaboratorios);
 

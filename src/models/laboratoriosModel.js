@@ -1,48 +1,30 @@
-const db = require('../database/db.js');
+const { eq } = require('drizzle-orm');
+const { db } = require('../database/client');
+const { laboratorio, computadora } = require('../database/schema');
 
 class LaboratorioModel {
-  getAllLaboratorios(callback) {
-    db.query('SELECT * FROM laboratorio', callback);
+  getAllLaboratorios() {
+    return db.select().from(laboratorio);
   }
 
-  getLaboratorioById(id, callback) {
-    db.query(
-      'SELECT * FROM laboratorio WHERE idLaboratorio = ?', 
-      [id], 
-      callback
-    );
+  getLaboratorioById(id) {
+    return db.select().from(laboratorio).where(eq(laboratorio.idLaboratorio, id));
   }
 
-  getComputadorasByLaboratorioId(id, callback) {
-    db.query(
-      'SELECT * FROM computadora WHERE laboratorio_idLaboratorio = ?', 
-      [id], 
-      callback
-    );
+  getComputadorasByLaboratorioId(id) {
+    return db.select().from(computadora).where(eq(computadora.laboratorioIdLaboratorio, id));
   }
 
-  createLaboratorio(laboratorio, callback) {
-    db.query(
-      'INSERT INTO laboratorio (nombreLaboratorio) VALUES (?)',
-      [laboratorio.nombreLaboratorio],
-      callback
-    );
+  createLaboratorio(datos) {
+    return db.insert(laboratorio).values(datos);
   }
 
-  updateLaboratorio(id, laboratorio, callback) {
-    db.query(
-      'UPDATE laboratorio SET nombreLaboratorio = ? WHERE idLaboratorio = ?',
-      [laboratorio.nombreLaboratorio, id],
-      callback
-    );
+  updateLaboratorio(id, datos) {
+    return db.update(laboratorio).set(datos).where(eq(laboratorio.idLaboratorio, id));
   }
 
-  deleteLaboratorio(id, callback) {
-    db.query(
-      'DELETE FROM laboratorio WHERE idLaboratorio = ?',
-      [id],
-      callback
-    );
+  deleteLaboratorio(id) {
+    return db.delete(laboratorio).where(eq(laboratorio.idLaboratorio, id));
   }
 }
 
