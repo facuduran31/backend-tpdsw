@@ -107,6 +107,11 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'dist/frontend/index.html'));
 });
 
+// Manejo de errores
+app.use((err, req, res, next) => {
+    res.status(err.httpStatusCode || 400).json({ error: err.message });
+});
+
 const isTest = process.env.NODE_ENV === 'test';
 
 if (!isTest) {
