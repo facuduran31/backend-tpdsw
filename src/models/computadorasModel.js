@@ -1,40 +1,41 @@
-const db = require('../database/db.js');
+const { eq } = require('drizzle-orm');
+const { db } = require('../database/client');
+const { computadora } = require('../database/schema');
 
 class ComputadoraModel {
-  getAllComputadoras(callback) {
-    db.query('SELECT * FROM computadora', callback);
+  getAllComputadoras() {
+    return db.select().from(computadora);
   }
 
-  getComputadoraById(id, callback) {
-    db.query(
-      'SELECT * FROM computadora WHERE idComputadora = ?', 
-      [id], 
-      callback
-    );
+  getComputadoraById(id) {
+    return db.select().from(computadora).where(eq(computadora.idComputadora, id));
   }
 
-  createComputadora(computadora, callback) {
-    db.query(
-      'INSERT INTO computadora (procesador, descripcionRam, descripcionAlmacenamiento, imagen, laboratorio_idLaboratorio) VALUES (?, ?, ?, ?, ?)',
-      [computadora.procesador, computadora.descripcionRam, computadora.descripcionAlmacenamiento, computadora.imagen, computadora.laboratorio_idLaboratorio],
-      callback
-    );
+  createComputadora(datos) {
+    return db.insert(computadora).values({
+      procesador: datos.procesador,
+      descripcionRam: datos.descripcionRam,
+      descripcionAlmacenamiento: datos.descripcionAlmacenamiento,
+      imagen: datos.imagen,
+      laboratorioIdLaboratorio: datos.laboratorio_idLaboratorio,
+    });
   }
 
-  updateComputadora(id, computadora, callback) {
-    db.query(
-      'UPDATE computadora SET procesador = ?, descripcionRam = ?, descripcionAlmacenamiento = ?, laboratorio_idLaboratorio = ?, imagen = ? WHERE idComputadora = ?',
-      [computadora.procesador, computadora.descripcionRam, computadora.descripcionAlmacenamiento, computadora.Laboratorio_idLaboratorio, computadora.imagen, id],
-      callback
-    );
+  updateComputadora(id, datos) {
+    return db
+      .update(computadora)
+      .set({
+        procesador: datos.procesador,
+        descripcionRam: datos.descripcionRam,
+        descripcionAlmacenamiento: datos.descripcionAlmacenamiento,
+        imagen: datos.imagen,
+        laboratorioIdLaboratorio: datos.laboratorio_idLaboratorio,
+      })
+      .where(eq(computadora.idComputadora, id));
   }
 
-  deleteComputadora(id, callback) {
-    db.query(
-      'DELETE FROM computadora WHERE idComputadora = ?',
-      [id],
-      callback
-    );
+  deleteComputadora(id) {
+    return db.delete(computadora).where(eq(computadora.idComputadora, id));
   }
 }
 

@@ -1,59 +1,52 @@
 const ComputadoraModel = require('../models/computadorasModel');
 
 class ComputadoraController {
-  getAllComputadoras(req, res){
-    ComputadoraModel.getAllComputadoras((err, computadoras) => {
-      if(err){
-        res.status(500).json({ error: 'Error al obtener las computadoras' });
-      } else {
-        res.json(computadoras);
-      }
-    })
+  async getAllComputadoras(req, res) {
+    try {
+      const computadoras = await ComputadoraModel.getAllComputadoras();
+      res.json(computadoras);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener las computadoras' });
+    }
   }
 
-  getComputadoraById(req, res){
-    const id = req.params.id;
-    ComputadoraModel.getComputadoraById(id, (err, computadora) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al obtener la computadora' });
-      } else {
-        res.json(computadora[0]);
+  async getComputadoraById(req, res) {
+    try {
+      const [computadora] = await ComputadoraModel.getComputadoraById(req.params.id);
+      if (!computadora) {
+        return res.status(404).json({ error: 'Computadora no encontrada' });
       }
-    });
+      res.json(computadora);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al obtener la computadora' });
+    }
   }
 
-  createComputadora(req, res){
-    const computadora = req.body;
-    ComputadoraModel.createComputadora(computadora, (err, computadora) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al crear la computadora', error: err });
-      } else {
-        res.json(computadora);
-      }
-    });
+  async createComputadora(req, res) {
+    try {
+      const resultado = await ComputadoraModel.createComputadora(req.body);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al crear la computadora' });
+    }
   }
 
-  updateComputadora(req, res){
-    const id = req.params.id;
-    const computadora = req.body;
-    ComputadoraModel.updateComputadora(id, computadora, (err, computadora) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al actualizar la computadora', error: err});
-      } else {
-        res.json(computadora);
-      }
-    });
+  async updateComputadora(req, res) {
+    try {
+      const resultado = await ComputadoraModel.updateComputadora(req.params.id, req.body);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al actualizar la computadora' });
+    }
   }
 
-  deleteComputadora(req, res){
-    const id = req.params.id;
-    ComputadoraModel.deleteComputadora(id, (err, computadora) => {
-      if(err) {
-        res.status(500).json({ error: 'Error al eliminar la computadora' });
-      } else {
-        res.json(computadora);
-      }
-    });
+  async deleteComputadora(req, res) {
+    try {
+      const resultado = await ComputadoraModel.deleteComputadora(req.params.id);
+      res.json(resultado);
+    } catch (err) {
+      res.status(500).json({ error: 'Error al eliminar la computadora' });
+    }
   }
 }
 
