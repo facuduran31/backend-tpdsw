@@ -25,6 +25,8 @@ class UsuarioModel {
     const datosActualizados = { ...datos };
     if (datosActualizados.password) {
       datosActualizados.password = await bcrypt.hash(datosActualizados.password, 10);
+    } else {
+      delete datosActualizados.password;
     }
     return db.update(usuario).set(datosActualizados).where(eq(usuario.legajo, legajo));
   }
