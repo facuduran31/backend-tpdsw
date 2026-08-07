@@ -5,6 +5,7 @@ const multer = require('multer');
 const morgan = require('morgan');
 const path = require('path');
 const fs = require('fs/promises');
+const { eq } = require('drizzle-orm');
 const app = express();
 const port = 3000;
 const maquinasvirtualesRouter = require('./src/routers/maquinasvirtualesRouter');
@@ -13,14 +14,8 @@ const requerimientosRouter = require('./src/routers/requerimientosRouter');
 const laboratoriosRouter = require('./src/routers/laboratoriosRouter');
 const docentesRouter = require('./src/routers/docentesRouter');
 const { routerLogin, verificarToken } = require('./src/routers/loginRouter');
-
-// Database
-let mysqlConnection;
-
-if (process.env.NODE_ENV !== 'test') {
-  const db = require('./src/database/db');
-  mysqlConnection = db.connect();
-}
+const { db } = require('./src/database/client');
+const { files } = require('./src/database/schema');
 
 // Middlewares
 app.use(express.json());
@@ -49,24 +44,13 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage })
 
 // Rutas
-app.get("/upload", (req, res) => {
-    mysqlConnection.query('SELECT * FROM files', (err, rows, fields) => {
-        if (!err) {
-            res.json(rows);
-        } else {
-            console.log(err);
-        }
-    });
+app.get("/upload", async (req, res) => {
+    const rows = await db.select().from(files);
+    res.json(rows);
 });
 
-app.post('/file', upload.single('file'), (req, res, next) => {
+app.post('/file', upload.single('file'), async (req, res, next) => {
     const file = req.file;
-
-    const filesImg = {
-        nombre: file.filename,
-        imagen: file.path,
-        fecha_creacion: null
-    }
 
     if (!file) {
         const error = new Error('No File')
@@ -74,31 +58,34 @@ app.post('/file', upload.single('file'), (req, res, next) => {
         return next(error)
     }
 
-    mysqlConnection.query('INSERT INTO files set ?', [filesImg], (err, rows, fields) => {
-        if (!err) {
-            res.json(filesImg.imagen);
-        } else {
-            console.log(err);
-        }
-    });
+    const filesImg = {
+        nombre: file.filename,
+        imagen: file.path,
+        fechaCreacion: null
+    }
 
+    await db.insert(files).values(filesImg);
+    res.json(filesImg.imagen);
 });
 
-app.delete('/delete/:id', (req, res) => {
-
+app.delete('/delete/:id', async (req, res) => {
     const { id } = req.params;
-    deleteFile(id);
-    mysqlConnection.query('DELETE FROM files WHERE id = ?', [id]);
+    await deleteFile(id);
+    await db.delete(files).where(eq(files.id, id));
     res.json({ message: "The file was deleted" });
 });
 
-function deleteFile(id) {
+async function deleteFile(id) {
+    const [archivo] = await db.select().from(files).where(eq(files.id, id));
+    if (!archivo) {
+        return;
+    }
 
-    mysqlConnection.query('SELECT * FROM files WHERE id = ?', [id], (err, rows, fields) => {
-        [{ imagen }] = rows;
-        fs.unlink(path.resolve('./' + imagen)).then(() => {
-        }).catch(err => { console.error('no exite el archivo') })
-    });
+    try {
+        await fs.unlink(path.resolve('./' + archivo.imagen));
+    } catch (err) {
+        console.error('no exite el archivo');
+    }
 }
 
 // Correr frontend en carpeta dist
