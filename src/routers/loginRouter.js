@@ -1,7 +1,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const UsuarioModel = require('../models/docentesModel');
-const SECRET_KEY = "claveSecreta";
+const SECRET_KEY = process.env.JWT_SECRET;
 const routerLogin = express.Router();
 
 routerLogin.post('/', async (req, res) => {
@@ -14,7 +14,7 @@ routerLogin.post('/', async (req, res) => {
       return res.status(401).json({ error: 'No se encontró ningún usuario con esas credenciales.' });
     }
 
-    const usuarioAutenticado = results[0];
+    const { password: _password, ...usuarioAutenticado } = results[0];
 
     // Generar y enviar token
     jwt.sign(usuarioAutenticado, SECRET_KEY, { expiresIn: '24h' }, (err, token) => {
