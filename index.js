@@ -4,6 +4,7 @@ const cors = require('cors');
 const multer = require('multer');
 const morgan = require('morgan');
 const path = require('path');
+const fs = require('fs/promises');
 const app = express();
 const port = 3000;
 const maquinasvirtualesRouter = require('./src/routers/maquinasvirtualesRouter');
