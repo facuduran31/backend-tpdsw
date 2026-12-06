@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "cross-env NODE_ENV=test jest --detectOpenHandles",
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "cross-env NODE_ENV=test jest --testPathIgnorePatterns integracion",
+    "test:integracion": "cross-env NODE_ENV=test jest src/tests/integracion --runInBand"
   },
   "repository": {
     "type": "git",
@@ -36,6 +37,9 @@
     "supertest": "^7.2.2"
   },
   "jest": {
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "setupFiles": [
+      "./src/tests/setup.js"
+    ]
   }
 }
