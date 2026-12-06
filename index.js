@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const express = require('express');
 const morgan = require('morgan');
 const cors = require('cors');
@@ -16,7 +16,10 @@ const archivosRouter = require('./src/routers/archivosRouter');
 const app = express();
 
 app.use(express.json());
-app.use(morgan('dev'));
+// Log de cada pedido en la consola (en los tests no, para que la salida se lea)
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
 app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:4280').split(',') }));
 
 // Las imágenes subidas se sirven como archivos estáticos
