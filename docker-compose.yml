@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: encargados
+    ports:
+      - "3318:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      # Con -h 127.0.0.1 solo responde cuando la base ya terminó de cargar init.sql
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3180:3180"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: encargados
+      PORT: 3180
+      JWT_SECRET: ${JWT_SECRET:-cambiame}
+      CORS_ORIGIN: http://localhost:8080
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+    volumes:
+      # Las imágenes subidas sobreviven a las reconstrucciones de la imagen
+      - uploads_data:/app/uploads
+
+  frontend:
+    build: ../frontend-tpdsw
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+  uploads_data:
