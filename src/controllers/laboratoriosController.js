@@ -1,60 +1,77 @@
 const LaboratorioModel = require('../models/laboratoriosModel');
 
 class LaboratorioController {
-  async getAllLaboratorios(req, res) {
+  async getAllLaboratorios(req, res, next) {
     try {
       const laboratorios = await LaboratorioModel.getAllLaboratorios();
       res.json(laboratorios);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener los laboratorios' });
+      next(err);
     }
   }
 
-  async getLaboratorioById(req, res) {
+  async getLaboratorioById(req, res, next) {
     try {
       const [laboratorio] = await LaboratorioModel.getLaboratorioById(req.params.id);
       if (!laboratorio) {
-        return res.status(404).json({ error: 'Laboratorio no encontrado' });
+        return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
       }
       res.json(laboratorio);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener el laboratorio' });
+      next(err);
     }
   }
 
-  async getComputadorasByLaboratorioId(req, res) {
+  async getComputadorasByLaboratorioId(req, res, next) {
     try {
+      const [laboratorio] = await LaboratorioModel.getLaboratorioById(req.params.id);
+      if (!laboratorio) {
+        return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
+      }
       const computadoras = await LaboratorioModel.getComputadorasByLaboratorioId(req.params.id);
       res.json(computadoras);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener las computadoras' });
+      next(err);
     }
   }
 
-  async createLaboratorio(req, res) {
+  async createLaboratorio(req, res, next) {
     try {
-      const resultado = await LaboratorioModel.createLaboratorio(req.body);
-      res.json(resultado);
+      const id = await LaboratorioModel.createLaboratorio(req.body);
+      res.status(201).json({ id });
     } catch (err) {
-      res.status(500).json({ error: 'Error al crear el laboratorio' });
+      next(err);
     }
   }
 
-  async updateLaboratorio(req, res) {
+  async updateLaboratorio(req, res, next) {
     try {
-      const resultado = await LaboratorioModel.updateLaboratorio(req.params.id, req.body);
-      res.json(resultado);
+      const [existente] = await LaboratorioModel.getLaboratorioById(req.params.id);
+      if (!existente) {
+        return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
+      }
+      await LaboratorioModel.updateLaboratorio(req.params.id, req.body);
+      const [actualizado] = await LaboratorioModel.getLaboratorioById(req.params.id);
+      res.json(actualizado);
     } catch (err) {
-      res.status(500).json({ error: 'Error al actualizar el laboratorio' });
+      next(err);
     }
   }
 
-  async deleteLaboratorio(req, res) {
+  async deleteLaboratorio(req, res, next) {
     try {
-      const resultado = await LaboratorioModel.deleteLaboratorio(req.params.id);
-      res.json(resultado);
+      const [existente] = await LaboratorioModel.getLaboratorioById(req.params.id);
+      if (!existente) {
+        return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
+      }
+      await LaboratorioModel.deleteLaboratorio(req.params.id);
+      res.json({ mensaje: 'Laboratorio eliminado' });
     } catch (err) {
-      res.status(500).json({ error: 'Error al eliminar el laboratorio' });
+      // Un laboratorio que tiene requerimientos asignados no se puede borrar
+      if (err.cause && err.cause.code === 'ER_ROW_IS_REFERENCED_2') {
+        return res.status(409).json({ mensaje: 'El laboratorio tiene requerimientos asignados y no se puede eliminar' });
+      }
+      next(err);
     }
   }
 }

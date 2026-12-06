@@ -42,37 +42,37 @@ async function notificarCambioDeEstado(requerimientoViejo, requerimientoNuevo) {
 }
 
 class RequerimientoController {
-  async getAllRequerimientos(req, res) {
+  async getAllRequerimientos(req, res, next) {
     try {
       const requerimientos = await RequerimientoModel.getAllRequerimientos();
       res.json(requerimientos);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener los requerimientos' });
+      next(err);
     }
   }
 
-  async getRequerimientoById(req, res) {
+  async getRequerimientoById(req, res, next) {
     try {
       const [requerimiento] = await RequerimientoModel.getRequerimientoById(req.params.id);
       if (!requerimiento) {
-        return res.status(404).json({ error: 'Requerimiento no encontrado' });
+        return res.status(404).json({ mensaje: 'Requerimiento no encontrado' });
       }
       res.json(requerimiento);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener el requerimiento' });
+      next(err);
     }
   }
 
-  async getRequerimientoByIdDocente(req, res) {
+  async getRequerimientoByIdDocente(req, res, next) {
     try {
       const requerimientos = await RequerimientoModel.getRequerimientoByIdDocente(req.params.id);
       res.json(requerimientos);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener el requerimiento' });
+      next(err);
     }
   }
 
-  async createRequerimiento(req, res) {
+  async createRequerimiento(req, res, next) {
     const { legajo, tipoUsuario } = req.usuarioAutenticado;
     const requerimientoNuevo = req.body;
 
@@ -84,11 +84,11 @@ class RequerimientoController {
       const resultado = await RequerimientoModel.createRequerimiento(requerimientoNuevo);
       res.json(resultado);
     } catch (err) {
-      res.status(500).json({ error: 'Error al crear el requerimiento' });
+      next(err);
     }
   }
 
-  async updateRequerimiento(req, res) {
+  async updateRequerimiento(req, res, next) {
     const id = req.params.id;
     const requerimientoNuevo = req.body;
     const { legajo, tipoUsuario } = req.usuarioAutenticado;
@@ -103,11 +103,11 @@ class RequerimientoController {
     try {
       const [requerimientoViejo] = await RequerimientoModel.getRequerimientoById(id);
       if (!requerimientoViejo) {
-        return res.status(404).json({ error: 'Requerimiento no encontrado' });
+        return res.status(404).json({ mensaje: 'Requerimiento no encontrado' });
       }
 
       if (tipoUsuario !== 'Encargado' && legajo !== requerimientoViejo.legajoDocente) {
-        return res.status(403).json({ error: 'No tiene permisos para modificar este requerimiento' });
+        return res.status(403).json({ mensaje: 'No tiene permisos para modificar este requerimiento' });
       }
 
       if (tipoUsuario !== 'Encargado') {
@@ -125,28 +125,28 @@ class RequerimientoController {
       const mailEnviado = await notificarCambioDeEstado(requerimientoViejo, requerimientoNuevo);
       res.json({ requerimiento: actualizado, mailEnviado });
     } catch (err) {
-      res.status(500).json({ error: 'Error al actualizar el requerimiento' });
+      next(err);
     }
   }
 
-  async deleteRequerimiento(req, res) {
+  async deleteRequerimiento(req, res, next) {
     const id = req.params.id;
     const { legajo, tipoUsuario } = req.usuarioAutenticado;
 
     try {
       const [requerimiento] = await RequerimientoModel.getRequerimientoById(id);
       if (!requerimiento) {
-        return res.status(404).json({ error: 'Requerimiento no encontrado' });
+        return res.status(404).json({ mensaje: 'Requerimiento no encontrado' });
       }
 
       if (tipoUsuario !== 'Encargado' && legajo !== requerimiento.legajoDocente) {
-        return res.status(403).json({ error: 'No tiene permisos para eliminar este requerimiento' });
+        return res.status(403).json({ mensaje: 'No tiene permisos para eliminar este requerimiento' });
       }
 
       const resultado = await RequerimientoModel.deleteRequerimiento(id);
       res.json(resultado);
     } catch (err) {
-      res.status(500).json({ error: 'Error al eliminar el requerimiento' });
+      next(err);
     }
   }
 }

@@ -15,12 +15,19 @@ class LaboratorioModel {
     return db.select().from(computadora).where(eq(computadora.laboratorioIdLaboratorio, id));
   }
 
-  createLaboratorio(datos) {
-    return db.insert(laboratorio).values(datos);
+  // Devuelve el id del laboratorio creado
+  async createLaboratorio(datos) {
+    const [resultado] = await db.insert(laboratorio).values({
+      nombreLaboratorio: datos.nombreLaboratorio,
+    });
+    return resultado.insertId;
   }
 
   updateLaboratorio(id, datos) {
-    return db.update(laboratorio).set(datos).where(eq(laboratorio.idLaboratorio, id));
+    return db
+      .update(laboratorio)
+      .set({ nombreLaboratorio: datos.nombreLaboratorio })
+      .where(eq(laboratorio.idLaboratorio, id));
   }
 
   deleteLaboratorio(id) {

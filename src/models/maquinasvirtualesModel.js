@@ -11,12 +11,14 @@ class MaquinaVirtualModel {
     return db.select().from(maquinavirtual).where(eq(maquinavirtual.idMaquinaVirtual, id));
   }
 
-  createMaquinavirtual(datos) {
-    return db.insert(maquinavirtual).values({
+  // Devuelve el id de la máquina virtual creada
+  async createMaquinavirtual(datos) {
+    const [resultado] = await db.insert(maquinavirtual).values({
       sistemaOperativo: datos.sistemaOperativo,
       materias: datos.materias,
       programas: datos.programas,
     });
+    return resultado.insertId;
   }
 
   updateMaquinavirtual(id, datos) {

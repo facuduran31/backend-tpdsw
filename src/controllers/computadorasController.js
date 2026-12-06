@@ -1,51 +1,69 @@
 const ComputadoraModel = require('../models/computadorasModel');
+const LaboratorioModel = require('../models/laboratoriosModel');
 
 class ComputadoraController {
-  async getAllComputadoras(req, res) {
+  async getAllComputadoras(req, res, next) {
     try {
       const computadoras = await ComputadoraModel.getAllComputadoras();
       res.json(computadoras);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener las computadoras' });
+      next(err);
     }
   }
 
-  async getComputadoraById(req, res) {
+  async getComputadoraById(req, res, next) {
     try {
       const [computadora] = await ComputadoraModel.getComputadoraById(req.params.id);
       if (!computadora) {
-        return res.status(404).json({ error: 'Computadora no encontrada' });
+        return res.status(404).json({ mensaje: 'Computadora no encontrada' });
       }
       res.json(computadora);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener la computadora' });
+      next(err);
     }
   }
 
-  async createComputadora(req, res) {
+  async createComputadora(req, res, next) {
     try {
-      const resultado = await ComputadoraModel.createComputadora(req.body);
-      res.json(resultado);
+      const [laboratorio] = await LaboratorioModel.getLaboratorioById(req.body.laboratorioIdLaboratorio);
+      if (!laboratorio) {
+        return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
+      }
+      const id = await ComputadoraModel.createComputadora(req.body);
+      res.status(201).json({ id });
     } catch (err) {
-      res.status(500).json({ error: 'Error al crear la computadora' });
+      next(err);
     }
   }
 
-  async updateComputadora(req, res) {
+  async updateComputadora(req, res, next) {
     try {
-      const resultado = await ComputadoraModel.updateComputadora(req.params.id, req.body);
-      res.json(resultado);
+      const [existente] = await ComputadoraModel.getComputadoraById(req.params.id);
+      if (!existente) {
+        return res.status(404).json({ mensaje: 'Computadora no encontrada' });
+      }
+      const [laboratorio] = await LaboratorioModel.getLaboratorioById(req.body.laboratorioIdLaboratorio);
+      if (!laboratorio) {
+        return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
+      }
+      await ComputadoraModel.updateComputadora(req.params.id, req.body);
+      const [actualizada] = await ComputadoraModel.getComputadoraById(req.params.id);
+      res.json(actualizada);
     } catch (err) {
-      res.status(500).json({ error: 'Error al actualizar la computadora' });
+      next(err);
     }
   }
 
-  async deleteComputadora(req, res) {
+  async deleteComputadora(req, res, next) {
     try {
-      const resultado = await ComputadoraModel.deleteComputadora(req.params.id);
-      res.json(resultado);
+      const [existente] = await ComputadoraModel.getComputadoraById(req.params.id);
+      if (!existente) {
+        return res.status(404).json({ mensaje: 'Computadora no encontrada' });
+      }
+      await ComputadoraModel.deleteComputadora(req.params.id);
+      res.json({ mensaje: 'Computadora eliminada' });
     } catch (err) {
-      res.status(500).json({ error: 'Error al eliminar la computadora' });
+      next(err);
     }
   }
 }

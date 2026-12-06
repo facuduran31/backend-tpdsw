@@ -11,14 +11,16 @@ class ComputadoraModel {
     return db.select().from(computadora).where(eq(computadora.idComputadora, id));
   }
 
-  createComputadora(datos) {
-    return db.insert(computadora).values({
+  // Devuelve el id de la computadora creada
+  async createComputadora(datos) {
+    const [resultado] = await db.insert(computadora).values({
       procesador: datos.procesador,
       descripcionRam: datos.descripcionRam,
       descripcionAlmacenamiento: datos.descripcionAlmacenamiento,
       imagen: datos.imagen,
-      laboratorioIdLaboratorio: datos.laboratorio_idLaboratorio,
+      laboratorioIdLaboratorio: datos.laboratorioIdLaboratorio,
     });
+    return resultado.insertId;
   }
 
   updateComputadora(id, datos) {
@@ -29,7 +31,7 @@ class ComputadoraModel {
         descripcionRam: datos.descripcionRam,
         descripcionAlmacenamiento: datos.descripcionAlmacenamiento,
         imagen: datos.imagen,
-        laboratorioIdLaboratorio: datos.laboratorio_idLaboratorio,
+        laboratorioIdLaboratorio: datos.laboratorioIdLaboratorio,
       })
       .where(eq(computadora.idComputadora, id));
   }

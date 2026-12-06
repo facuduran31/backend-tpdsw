@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const RequerimientosController = require('../controllers/requerimientosController');
-const { verificarToken } = require('../routers/loginRouter')
+const { verificarToken } = require('../middlewares/auth');
 
 // Definir rutas
 router.get('/requerimientos', verificarToken, RequerimientosController.getAllRequerimientos);

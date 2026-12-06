@@ -1,71 +1,102 @@
 const DocenteModel = require('../models/docentesModel');
 
 class DocenteController {
-  async getAllDocentes(req, res) {
+  async getAllDocentes(req, res, next) {
     try {
       const docentes = await DocenteModel.getAllDocentes();
       res.json(docentes);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener los docentes' });
+      next(err);
     }
   }
 
-  async getDocenteByLegajo(req, res) {
+  async getDocenteByLegajo(req, res, next) {
     try {
-      const [docente] = await DocenteModel.getDocenteByLegajo(req.params.id);
+      const { legajo, tipoUsuario } = req.usuarioAutenticado;
+      if (tipoUsuario !== 'Encargado' && legajo !== req.params.legajo) {
+        return res.status(403).json({ mensaje: 'No tenés permiso para ver este usuario' });
+      }
+
+      const [docente] = await DocenteModel.getDocenteByLegajo(req.params.legajo);
       if (!docente) {
-        return res.status(404).json({ error: 'Docente no encontrado' });
+        return res.status(404).json({ mensaje: 'Usuario no encontrado' });
       }
       res.json(docente);
     } catch (err) {
-      res.status(500).json({ error: 'Error al obtener el docente' });
+      next(err);
     }
   }
 
-  async createDocente(req, res) {
-    if (req.usuarioAutenticado.tipoUsuario !== 'Encargado') {
-      return res.status(403).json({ error: 'No tiene permisos para crear usuarios' });
-    }
-
+  async createDocente(req, res, next) {
     try {
-      const resultado = await DocenteModel.createDocente(req.body);
-      res.json(resultado);
+      const [mismoLegajo] = await DocenteModel.getDocenteByLegajo(req.body.legajo);
+      if (mismoLegajo) {
+        return res.status(409).json({ mensaje: 'Ya existe un usuario con ese legajo' });
+      }
+      const [mismoEmail] = await DocenteModel.getByEmail(req.body.email);
+      if (mismoEmail) {
+        return res.status(409).json({ mensaje: 'Ya existe un usuario con ese email' });
+      }
+
+      await DocenteModel.createDocente(req.body);
+      res.status(201).json({ legajo: req.body.legajo });
     } catch (err) {
-      res.status(500).json({ error: 'Error al crear el docente' });
+      next(err);
     }
   }
 
-  async updateDocente(req, res) {
-    const { legajo, tipoUsuario } = req.usuarioAutenticado;
-    const legajoObjetivo = req.params.id;
-
-    if (tipoUsuario !== 'Encargado' && legajo !== legajoObjetivo) {
-      return res.status(403).json({ error: 'No tiene permisos para modificar este usuario' });
-    }
-
-    const datos = { ...req.body };
-    if (tipoUsuario !== 'Encargado') {
-      delete datos.tipoUsuario;
-    }
-
+  async updateDocente(req, res, next) {
     try {
-      const resultado = await DocenteModel.updateDocente(legajoObjetivo, datos);
-      res.json(resultado);
+      const { legajo, tipoUsuario } = req.usuarioAutenticado;
+      const legajoObjetivo = req.params.legajo;
+
+      if (tipoUsuario !== 'Encargado' && legajo !== legajoObjetivo) {
+        return res.status(403).json({ mensaje: 'No tenés permiso para modificar este usuario' });
+      }
+
+      const [existente] = await DocenteModel.getDocenteByLegajo(legajoObjetivo);
+      if (!existente) {
+        return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+      }
+
+      const [mismoEmail] = await DocenteModel.getByEmail(req.body.email);
+      if (mismoEmail && mismoEmail.legajo !== legajoObjetivo) {
+        return res.status(409).json({ mensaje: 'Ya existe un usuario con ese email' });
+      }
+
+      // Solo el Encargado puede cambiar el tipo de usuario
+      const datos = { ...req.body };
+      if (tipoUsuario !== 'Encargado') {
+        delete datos.tipoUsuario;
+      }
+
+      await DocenteModel.updateDocente(legajoObjetivo, datos);
+      const [actualizado] = await DocenteModel.getDocenteByLegajo(legajoObjetivo);
+      res.json(actualizado);
     } catch (err) {
-      res.status(500).json({ error: 'Error al actualizar el docente' });
+      next(err);
     }
   }
 
-  async deleteDocente(req, res) {
-    if (req.usuarioAutenticado.tipoUsuario !== 'Encargado') {
-      return res.status(403).json({ error: 'No tiene permisos para eliminar usuarios' });
-    }
-
+  async deleteDocente(req, res, next) {
     try {
-      const resultado = await DocenteModel.deleteDocente(req.params.id);
-      res.json(resultado);
+      const legajoObjetivo = req.params.legajo;
+
+      const [existente] = await DocenteModel.getDocenteByLegajo(legajoObjetivo);
+      if (!existente) {
+        return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+      }
+      if (legajoObjetivo === req.usuarioAutenticado.legajo) {
+        return res.status(409).json({ mensaje: 'No podés eliminar tu propio usuario' });
+      }
+      if (await DocenteModel.tieneRequerimientos(legajoObjetivo)) {
+        return res.status(409).json({ mensaje: 'El usuario tiene requerimientos cargados y no se puede eliminar' });
+      }
+
+      await DocenteModel.deleteDocente(legajoObjetivo);
+      res.json({ mensaje: 'Usuario eliminado' });
     } catch (err) {
-      res.status(500).json({ error: 'Error al eliminar el docente' });
+      next(err);
     }
   }
 }
