@@ -14,6 +14,8 @@ la documentación. El backend es el repo principal; la documentación propia del
 | [Tests](tests.md) | Tests unitarios y de integración, cómo correrlos y la evidencia de ejecución |
 | [Despliegue](deploy.md) | Docker compose y producción |
 | [Seguimiento](seguimiento.md) | Metodología, línea de tiempo, minutas e issues |
+| [Arquitectura del front](https://github.com/facuduran31/frontend-tpdsw/blob/main/docs/arquitectura.md) | Componentes, `@Input`/`@Output`, guard, interceptor, servicios y modelo |
+| [Tests del front](https://github.com/facuduran31/frontend-tpdsw/blob/main/docs/tests.md) | Tests unitarios de componentes y e2e con Playwright |
 
 ## Requisitos de la cátedra y dónde se cumplen (backend)
 

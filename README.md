@@ -90,7 +90,7 @@ Abrir <http://localhost:8080>. Más detalle en [despliegue](docs/deploy.md).
 
 Requisitos:
 - Node 22 para la API;
-- Node 18 para el front (Angular 15 no soporta versiones más nuevas);
+- Node 18 para el front: es la versión que Angular 15 soporta oficialmente. Con versiones más nuevas también compila;
 - MySQL 8, o Docker solo para la base.
 
 ```bash
