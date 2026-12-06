@@ -1,14 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const RequerimientosController = require('../controllers/requerimientosController');
-const { verificarToken } = require('../middlewares/auth');
+const { verificarToken, soloEncargado } = require('../middlewares/auth');
+const { validar } = require('../middlewares/validar');
+const { esquemaRequerimiento, esquemaAtender } = require('../validaciones/requerimiento');
 
-// Definir rutas
-router.get('/requerimientos', verificarToken, RequerimientosController.getAllRequerimientos);
+// Qué docente puede ver, editar o cancelar cada requerimiento lo controla el controller
+router.get('/requerimientos', verificarToken, soloEncargado, RequerimientosController.getAllRequerimientos);
+router.get('/requerimientos/docente/:legajo', verificarToken, RequerimientosController.getRequerimientoByIdDocente);
 router.get('/requerimientos/:id', verificarToken, RequerimientosController.getRequerimientoById);
-router.get('/requerimientos/docente/:id', verificarToken, RequerimientosController.getRequerimientoByIdDocente);
-router.post('/requerimientos', verificarToken, RequerimientosController.createRequerimiento);
-router.put('/requerimientos/:id', verificarToken, RequerimientosController.updateRequerimiento);
-router.delete('/requerimientos/:id', verificarToken, RequerimientosController.deleteRequerimiento);
+router.post('/requerimientos', verificarToken, validar(esquemaRequerimiento), RequerimientosController.createRequerimiento);
+router.put('/requerimientos/:id', verificarToken, validar(esquemaRequerimiento), RequerimientosController.updateRequerimiento);
+router.patch('/requerimientos/:id/atender', verificarToken, soloEncargado, validar(esquemaAtender), RequerimientosController.atenderRequerimiento);
+router.patch('/requerimientos/:id/cancelar', verificarToken, RequerimientosController.cancelarRequerimiento);
+router.delete('/requerimientos/:id', verificarToken, soloEncargado, RequerimientosController.deleteRequerimiento);
 
 module.exports = router;
