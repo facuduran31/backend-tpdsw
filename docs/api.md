@@ -120,7 +120,7 @@ stateDiagram-v2
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:3180/api/login -H "Content-Type: application/json" \
-  -d '{"email":"encargado@demo.com","password":"123456"}' | node -pe "JSON.parse(require('fs').readFileSync(0)).token")
+  -d '{"email":"encargado@demo.com","password":"salademo2026"}' | node -pe "JSON.parse(require('fs').readFileSync(0)).token")
 
 curl -s "http://localhost:3180/api/requerimientos?estado=Pendiente" -H "Authorization: Bearer $TOKEN"
 ```

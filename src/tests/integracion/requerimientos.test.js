@@ -8,7 +8,7 @@ let tokenEncargado;
 let idRequerimiento;
 
 async function login(email) {
-  const respuesta = await request(app).post('/api/login').send({ email, password: '123456' });
+  const respuesta = await request(app).post('/api/login').send({ email, password: 'salademo2026' });
   expect(respuesta.status).toBe(200);
   return respuesta.body.token;
 }

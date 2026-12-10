@@ -89,12 +89,12 @@ CREATE TABLE `files` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Datos de demo (la contraseña de los tres usuarios es 123456)
+-- Datos de demo (la contraseña de los tres usuarios es salademo2026)
 
 INSERT INTO `usuario` (`legajo`, `nombre`, `apellido`, `email`, `password`, `tipoUsuario`) VALUES
-('10001', 'Laura', 'Fernández', 'encargado@demo.com', '$2b$10$jd1Eh3PmGociL2RlAJhEyuUyaL8sDdrhW0hx4545hloojxzVB1TMK', 'Encargado'),
-('20001', 'Martín', 'Rossi', 'docente@demo.com', '$2b$10$jd1Eh3PmGociL2RlAJhEyuUyaL8sDdrhW0hx4545hloojxzVB1TMK', 'Docente'),
-('20002', 'Carolina', 'Benítez', 'docente2@demo.com', '$2b$10$jd1Eh3PmGociL2RlAJhEyuUyaL8sDdrhW0hx4545hloojxzVB1TMK', 'Docente');
+('10001', 'Laura', 'Fernández', 'encargado@demo.com', '$2b$10$L4xjg6kJgNW03LB9dDLXGezuQTivPF3DPnxc22kLBmvyg1T/IR1/G', 'Encargado'),
+('20001', 'Martín', 'Rossi', 'docente@demo.com', '$2b$10$L4xjg6kJgNW03LB9dDLXGezuQTivPF3DPnxc22kLBmvyg1T/IR1/G', 'Docente'),
+('20002', 'Carolina', 'Benítez', 'docente2@demo.com', '$2b$10$L4xjg6kJgNW03LB9dDLXGezuQTivPF3DPnxc22kLBmvyg1T/IR1/G', 'Docente');
 
 INSERT INTO `laboratorio` (`idLaboratorio`, `nombreLaboratorio`) VALUES
 (1, 'Lenguajes I'),

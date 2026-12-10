@@ -123,9 +123,9 @@ Detalle y evidencia en [tests](docs/tests.md).
 
 | Rol | Email | Contraseña |
 |---|---|---|
-| Encargado | `encargado@demo.com` | `123456` |
-| Docente | `docente@demo.com` | `123456` |
-| Docente | `docente2@demo.com` | `123456` |
+| Encargado | `encargado@demo.com` | `salademo2026` |
+| Docente | `docente@demo.com` | `salademo2026` |
+| Docente | `docente2@demo.com` | `salademo2026` |
 
 ## Tecnologías
 
