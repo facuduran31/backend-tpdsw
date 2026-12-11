@@ -119,12 +119,12 @@ sequenceDiagram
 **Login.**
 1. `POST /api/login` busca el usuario por email.
 2. Compara la contraseña con el hash guardado (`bcrypt.compare`).
-3. Si coincide, firma un **JWT** con los datos del usuario (sin la contraseña) y la clave `JWT_SECRET`. El token vence a las 24 horas.
+3. Si coincide, firma un **JWT** con los datos del usuario (sin la contraseña) y la clave `JWT_SECRET`. El token vence a las 8 horas, una jornada: el front lo guarda en `localStorage` y, si alguien lo robara, le serviría por menos tiempo.
 
 **Peticiones siguientes.**
 - El front manda el token en cada pedido. `verificarToken` comprueba la firma: si alguien cambia el contenido del token, la firma deja de coincidir.
 - Un JWT está firmado, no cifrado: cualquiera puede leer su contenido. Por eso no lleva la contraseña.
-- Los permisos se leen del token. Si un encargado le cambia el rol a alguien, el cambio rige cuando esa persona vuelve a iniciar sesión, como máximo en 24 horas.
+- Los permisos se leen del token. Si un encargado le cambia el rol a alguien, el cambio rige cuando esa persona vuelve a iniciar sesión, como máximo en 8 horas.
 
 **Contraseñas.** Se guardan con **bcrypt**: un hash con sal, de un solo sentido. Ni la base ni la API
 pueden recuperar la contraseña original; solo comparar.

@@ -13,9 +13,11 @@ class LoginController {
         return res.status(401).json({ mensaje: 'Email o contraseña incorrectos' });
       }
 
-      // El token guarda los datos del usuario, nunca la contraseña
+      // El token guarda los datos del usuario, nunca la contraseña.
+      // Dura una jornada (8 h): el front lo guarda en localStorage, así que si alguien lo robara
+      // le serviría por menos tiempo.
       const { password: _password, ...usuarioAutenticado } = usuario;
-      const token = jwt.sign(usuarioAutenticado, process.env.JWT_SECRET, { expiresIn: '24h' });
+      const token = jwt.sign(usuarioAutenticado, process.env.JWT_SECRET, { expiresIn: '8h' });
 
       res.json({ token, usuarioAutenticado });
     } catch (err) {
