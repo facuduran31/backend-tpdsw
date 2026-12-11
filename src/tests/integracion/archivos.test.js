@@ -54,9 +54,50 @@ describe('Subida de imágenes', () => {
     const servida = await request(app).get('/' + respuesta.body.imagen);
     expect(servida.headers['x-content-type-options']).toBe('nosniff');
 
-    // Limpieza: se borra el archivo subido
-    const lista = await request(app).get('/api/archivos').set('Authorization', `Bearer ${token}`);
-    const subido = lista.body.find((archivo) => archivo.imagen === respuesta.body.imagen);
-    await request(app).delete(`/api/archivos/${subido.id}`).set('Authorization', `Bearer ${token}`);
+    // Limpieza: se borra el archivo subido (la respuesta trae su id)
+    await request(app).delete(`/api/archivos/${respuesta.body.id}`).set('Authorization', `Bearer ${token}`);
+  });
+});
+
+// Ayudas para los tests de imágenes y computadoras
+const conToken = (pedido) => pedido.set('Authorization', `Bearer ${token}`);
+const datosComputadora = (imagen) => ({
+  procesador: 'Intel i5 (test)',
+  descripcionRam: '8GB',
+  descripcionAlmacenamiento: '256GB SSD',
+  laboratorioIdLaboratorio: 1,
+  imagen,
+});
+async function existeArchivo(id) {
+  const lista = await conToken(request(app).get('/api/archivos'));
+  return lista.body.some((archivo) => archivo.id === id);
+}
+
+describe('Imágenes de las computadoras', () => {
+  it('no se puede borrar una imagen que usa una computadora (409); al borrar la computadora se borra su imagen', async () => {
+    const imagen = (await subir(pngReal, 'a.png', 'image/png')).body;
+    const { id: idComputadora } = (await conToken(request(app).post('/api/computadoras')).send(datosComputadora(imagen.imagen))).body;
+
+    const borrarImagen = await conToken(request(app).delete(`/api/archivos/${imagen.id}`));
+    expect(borrarImagen.status).toBe(409);
+
+    await conToken(request(app).delete(`/api/computadoras/${idComputadora}`));
+    expect(await existeArchivo(imagen.id)).toBe(false);
+  });
+
+  it('al cambiarle la imagen a una computadora se borra la anterior', async () => {
+    const vieja = (await subir(pngReal, 'vieja.png', 'image/png')).body;
+    const nueva = (await subir(pngReal, 'nueva.png', 'image/png')).body;
+    const { id: idComputadora } = (await conToken(request(app).post('/api/computadoras')).send(datosComputadora(vieja.imagen))).body;
+
+    const edicion = await conToken(request(app).put(`/api/computadoras/${idComputadora}`)).send(datosComputadora(nueva.imagen));
+
+    expect(edicion.status).toBe(200);
+    expect(await existeArchivo(vieja.id)).toBe(false);
+    expect(await existeArchivo(nueva.id)).toBe(true);
+
+    // Limpieza: borrar la computadora se lleva la imagen nueva
+    await conToken(request(app).delete(`/api/computadoras/${idComputadora}`));
+    expect(await existeArchivo(nueva.id)).toBe(false);
   });
 });

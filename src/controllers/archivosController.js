@@ -1,7 +1,7 @@
-const path = require('path');
 const fs = require('fs/promises');
 const ArchivoModel = require('../models/archivosModel');
 const { esImagenReal } = require('../middlewares/subirImagen');
+const { borrarDelDisco } = require('../services/imagenes');
 
 class ArchivoController {
   async getAllArchivos(req, res, next) {
@@ -25,8 +25,8 @@ class ArchivoController {
         return res.status(400).json({ mensaje: 'El archivo no es una imagen JPG, PNG o WebP válida' });
       }
       const imagen = 'uploads/' + req.file.filename;
-      await ArchivoModel.createArchivo({ nombre: req.file.filename, imagen });
-      res.status(201).json({ imagen });
+      const id = await ArchivoModel.createArchivo({ nombre: req.file.filename, imagen });
+      res.status(201).json({ id, imagen });
     } catch (err) {
       next(err);
     }
@@ -39,15 +39,16 @@ class ArchivoController {
         return res.status(404).json({ mensaje: 'Archivo no encontrado' });
       }
 
-      await ArchivoModel.deleteArchivo(req.params.id);
-
-      // Si el archivo ya no estaba en disco no pasa nada: el registro ya se borró
-      try {
-        await fs.unlink(path.join(__dirname, '../..', archivo.imagen));
-      } catch (errorDeDisco) {
-        console.log('No se encontró el archivo en disco:', archivo.imagen);
+      // Una imagen que todavía usa alguna computadora no se borra: quedaría rota en esa computadora
+      const usos = await ArchivoModel.getComputadorasQueUsan(archivo.imagen);
+      if (usos.length > 0) {
+        return res.status(409).json({
+          mensaje: `La imagen la usa(n) ${usos.length} computadora(s): cambiales la imagen antes de borrarla`,
+        });
       }
 
+      await ArchivoModel.deleteArchivo(req.params.id);
+      await borrarDelDisco(archivo.imagen);
       res.json({ mensaje: 'Archivo eliminado' });
     } catch (err) {
       next(err);

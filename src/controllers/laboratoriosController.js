@@ -1,4 +1,5 @@
 const LaboratorioModel = require('../models/laboratoriosModel');
+const { borrarImagenSiNoSeUsa } = require('../services/imagenes');
 
 class LaboratorioController {
   async getAllLaboratorios(req, res, next) {
@@ -64,7 +65,12 @@ class LaboratorioController {
       if (!existente) {
         return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
       }
+      // Las computadoras se borran en cascada con el laboratorio: antes se anotan sus imágenes
+      const computadoras = await LaboratorioModel.getComputadorasByLaboratorioId(req.params.id);
       await LaboratorioModel.deleteLaboratorio(req.params.id);
+      for (const computadora of computadoras) {
+        await borrarImagenSiNoSeUsa(computadora.imagen);
+      }
       res.json({ mensaje: 'Laboratorio eliminado' });
     } catch (err) {
       // Un laboratorio que tiene requerimientos asignados no se puede borrar

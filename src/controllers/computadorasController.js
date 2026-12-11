@@ -1,5 +1,6 @@
 const ComputadoraModel = require('../models/computadorasModel');
 const LaboratorioModel = require('../models/laboratoriosModel');
+const { borrarImagenSiNoSeUsa } = require('../services/imagenes');
 
 class ComputadoraController {
   async getAllComputadoras(req, res, next) {
@@ -47,6 +48,10 @@ class ComputadoraController {
         return res.status(404).json({ mensaje: 'Laboratorio no encontrado' });
       }
       await ComputadoraModel.updateComputadora(req.params.id, req.body);
+      // Si se le puso otra imagen, la anterior se borra (si ninguna otra computadora la usa)
+      if (existente.imagen !== req.body.imagen) {
+        await borrarImagenSiNoSeUsa(existente.imagen);
+      }
       const [actualizada] = await ComputadoraModel.getComputadoraById(req.params.id);
       res.json(actualizada);
     } catch (err) {
@@ -61,6 +66,7 @@ class ComputadoraController {
         return res.status(404).json({ mensaje: 'Computadora no encontrada' });
       }
       await ComputadoraModel.deleteComputadora(req.params.id);
+      await borrarImagenSiNoSeUsa(existente.imagen);
       res.json({ mensaje: 'Computadora eliminada' });
     } catch (err) {
       next(err);
