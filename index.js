@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const cors = require('cors');
 const path = require('path');
 const { rutaNoEncontrada, manejarErrores } = require('./src/middlewares/errores');
+const { origenesPermitidos } = require('./src/config/origenes');
 
 const loginRouter = require('./src/routers/loginRouter');
 const docentesRouter = require('./src/routers/docentesRouter');
@@ -20,7 +21,7 @@ app.use(express.json());
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
-app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:4280').split(',') }));
+app.use(cors({ origin: origenesPermitidos() }));
 
 // Las imágenes subidas se sirven como archivos estáticos.
 // nosniff: el navegador respeta el tipo de la respuesta y no "adivina" que un archivo es HTML o script.

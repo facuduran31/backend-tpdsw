@@ -72,7 +72,7 @@ Corre en un servidor Linux (Ubuntu 24.04), sin Docker:
 | Base | El MySQL 8 del servidor, con una base y un usuario propios (`tpdsw`), con permisos solo sobre esa base. Se cargó con `db/init.sql` |
 | nginx | Un bloque por dominio: sirve el front (con `try_files` para las rutas de la SPA) y hace de proxy de `/api/` y `/uploads/` a la API |
 | HTTPS | Certificado de Let's Encrypt (certbot) y Cloudflare adelante |
-| Secretos | En el `.env` del servidor, que no está en el repo |
+| Secretos | En el `.env` del servidor, que no está en el repo. Ahí va `NODE_ENV=production`: con eso, si falta `CORS_ORIGIN` la API no arranca |
 
 Para actualizar:
 1. `git pull` y `npm ci --omit=dev` en la carpeta de la API.
