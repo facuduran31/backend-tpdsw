@@ -30,6 +30,12 @@ class UsuarioModel {
     return db.select().from(usuario).where(eq(usuario.email, email));
   }
 
+  // Compara una contraseña con el hash guardado, sin devolver el hash
+  async passwordEsCorrecta(legajo, password) {
+    const [fila] = await db.select({ password: usuario.password }).from(usuario).where(eq(usuario.legajo, legajo));
+    return fila ? bcrypt.compare(password, fila.password) : false;
+  }
+
   // Un usuario con requerimientos cargados (como docente o como encargado) no se puede borrar
   async tieneRequerimientos(legajo) {
     const filas = await db

@@ -59,6 +59,16 @@ class DocenteController {
         return res.status(404).json({ mensaje: 'Usuario no encontrado' });
       }
 
+      // Quien cambia su propia contraseña tiene que confirmar la actual:
+      // así una sesión que quedó abierta en una PC del laboratorio no alcanza para adueñarse de la cuenta
+      if (legajo === legajoObjetivo && req.body.password) {
+        const actualCorrecta =
+          req.body.passwordActual && (await DocenteModel.passwordEsCorrecta(legajo, req.body.passwordActual));
+        if (!actualCorrecta) {
+          return res.status(400).json({ mensaje: 'La contraseña actual no es correcta' });
+        }
+      }
+
       const [mismoEmail] = await DocenteModel.getByEmail(req.body.email);
       if (mismoEmail && mismoEmail.legajo !== legajoObjetivo) {
         return res.status(409).json({ mensaje: 'Ya existe un usuario con ese email' });

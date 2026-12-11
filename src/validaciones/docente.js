@@ -46,6 +46,8 @@ const esquemaDocenteEdicion = z.object({
     .max(72, 'La contraseña puede tener hasta 72 caracteres')
     .or(z.literal(''))
     .optional(),
+  // Obligatoria solo cuando el usuario cambia su propia contraseña (lo controla el controller)
+  passwordActual: z.string().max(72, 'La contraseña puede tener hasta 72 caracteres').optional(),
   tipoUsuario: tipoUsuario.optional(),
 });
 

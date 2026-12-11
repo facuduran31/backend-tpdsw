@@ -62,7 +62,7 @@ Ninguna respuesta incluye la contraseña.
 | GET | `/docentes` | Encargado | — | 200 lista |
 | GET | `/docentes/:legajo` | Encargado o el mismo usuario | — | 200 · 403 · 404 |
 | POST | `/docentes` | Encargado | `{ legajo, nombre, apellido, email, password, tipoUsuario }` | 201 `{ legajo }` · 400 · 409 si el legajo o el email ya existen |
-| PUT | `/docentes/:legajo` | Encargado o el mismo usuario | `{ nombre, apellido, email, password?, tipoUsuario? }` | 200 usuario actualizado · 403 · 404 · 409. La contraseña vacía no se cambia; el legajo nunca; el tipo solo lo cambia un encargado |
+| PUT | `/docentes/:legajo` | Encargado o el mismo usuario | `{ nombre, apellido, email, password?, passwordActual?, tipoUsuario? }` | 200 usuario actualizado · 400 si el usuario cambia su propia contraseña sin `passwordActual` correcta · 403 · 404 · 409. La contraseña vacía no se cambia; el legajo nunca; el tipo solo lo cambia un encargado |
 | DELETE | `/docentes/:legajo` | Encargado | — | 200 `{ mensaje }` · 404 · 409 si tiene requerimientos o si es el propio usuario |
 
 ## Requerimientos
