@@ -186,11 +186,17 @@ class RequerimientoController {
     }
   }
 
+  // Solo se borran los que no tienen valor histórico: los atendidos y finalizados quedan registrados
   async deleteRequerimiento(req, res, next) {
     try {
       const [fila] = await RequerimientoModel.getRequerimientoById(req.params.id);
       if (!fila) {
         return res.status(404).json({ mensaje: 'Requerimiento no encontrado' });
+      }
+      if (fila.estado !== 'Pendiente' && fila.estado !== 'Cancelado') {
+        return res.status(409).json({
+          mensaje: 'Solo se puede eliminar un requerimiento pendiente o cancelado: los atendidos y finalizados quedan como historial',
+        });
       }
       await RequerimientoModel.deleteRequerimiento(req.params.id);
       res.json({ mensaje: 'Requerimiento eliminado' });

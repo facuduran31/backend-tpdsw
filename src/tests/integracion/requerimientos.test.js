@@ -84,6 +84,23 @@ describe('Flujo de un requerimiento', () => {
     expect(respuesta.body.docente.legajo).toBe('20001');
   });
 
+  it('un requerimiento atendido no se puede borrar: queda como historial (409)', async () => {
+    const respuesta = await request(app)
+      .delete(`/api/requerimientos/${idRequerimiento}`)
+      .set('Authorization', `Bearer ${tokenEncargado}`);
+
+    expect(respuesta.status).toBe(409);
+  });
+
+  it('el docente lo cancela (así la limpieza del final lo puede borrar)', async () => {
+    const respuesta = await request(app)
+      .patch(`/api/requerimientos/${idRequerimiento}/cancelar`)
+      .set('Authorization', `Bearer ${tokenDocente}`);
+
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body.estado).toBe('Cancelado');
+  });
+
   it('un docente no puede crear laboratorios (403)', async () => {
     const respuesta = await request(app)
       .post('/api/laboratorios')

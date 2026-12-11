@@ -76,7 +76,7 @@ Ninguna respuesta incluye la contraseña.
 | PUT | `/requerimientos/:id` | Dueño | Edita sus datos mientras esté `Pendiente` | 200 · 400 · 403 · 404 · 409 |
 | PATCH | `/requerimientos/:id/atender` | Encargado | **CU Atender requerimiento**: `{ estado: 'Atendido' \| 'Finalizado', comentarioEncargado?, idLaboratorio? }`. Registra al encargado del token y, si cambió el estado, avisa al docente por mail | 200 `{ requerimiento, mailEnviado }` · 400 · 404 · 409 si está Finalizado o Cancelado |
 | PATCH | `/requerimientos/:id/cancelar` | Dueño | **CU Cancelar requerimiento**: pasa a `Cancelado` si estaba `Pendiente` o `Atendido` | 200 · 403 · 404 · 409 |
-| DELETE | `/requerimientos/:id` | Encargado | Borrado definitivo | 200 `{ mensaje }` · 404 |
+| DELETE | `/requerimientos/:id` | Encargado | Borrado definitivo, solo de pendientes o cancelados | 200 `{ mensaje }` · 404 · 409 si está atendido o finalizado (queda como historial) |
 
 Body del alta y de la edición:
 
