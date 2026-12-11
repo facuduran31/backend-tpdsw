@@ -22,8 +22,14 @@ if (process.env.NODE_ENV !== 'test') {
 }
 app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:4280').split(',') }));
 
-// Las imágenes subidas se sirven como archivos estáticos
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Las imágenes subidas se sirven como archivos estáticos.
+// nosniff: el navegador respeta el tipo de la respuesta y no "adivina" que un archivo es HTML o script.
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, 'uploads'), {
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  }),
+);
 
 app.use('/api/login', loginRouter);
 app.use('/api', docentesRouter);

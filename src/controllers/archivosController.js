@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs/promises');
 const ArchivoModel = require('../models/archivosModel');
+const { esImagenReal } = require('../middlewares/subirImagen');
 
 class ArchivoController {
   async getAllArchivos(req, res, next) {
@@ -17,6 +18,11 @@ class ArchivoController {
     try {
       if (!req.file) {
         return res.status(400).json({ mensaje: 'Elegí una imagen para subir' });
+      }
+      // Si el contenido no es una imagen de verdad (aunque diga serlo), se borra y no se registra
+      if (!(await esImagenReal(req.file.path))) {
+        await fs.unlink(req.file.path);
+        return res.status(400).json({ mensaje: 'El archivo no es una imagen JPG, PNG o WebP válida' });
       }
       const imagen = 'uploads/' + req.file.filename;
       await ArchivoModel.createArchivo({ nombre: req.file.filename, imagen });

@@ -111,7 +111,7 @@ stateDiagram-v2
 
 | Método | Ruta | Rol | Qué hace | Respuesta |
 |---|---|---|---|---|
-| POST | `/archivos` | Encargado | `multipart/form-data` con el campo `file`; solo imágenes de hasta 5 MB | 201 `{ imagen: 'uploads/<nombre>' }` · 400 |
+| POST | `/archivos` | Encargado | `multipart/form-data` con el campo `file`; solo JPG, PNG o WebP de hasta 5 MB (se revisa el contenido, no solo el tipo declarado). El nombre en disco lo arma el servidor | 201 `{ imagen: 'uploads/<nombre>' }` · 400 |
 | GET | `/archivos` | Encargado | Lista de archivos subidos | 200 |
 | DELETE | `/archivos/:id` | Encargado | Borra el registro y el archivo | 200 · 404 |
 | GET | `/uploads/<nombre>` (fuera de `/api`) | Público | La imagen | 200 · 404 |
