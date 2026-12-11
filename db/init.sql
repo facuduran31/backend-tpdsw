@@ -55,7 +55,7 @@ CREATE TABLE `computadora_maquinavirtual` (
 CREATE TABLE `requerimiento` (
   `idRequerimiento` int NOT NULL AUTO_INCREMENT,
   `tipoRequerimiento` varchar(45) NOT NULL,
-  `estado` varchar(45) NOT NULL DEFAULT 'En revision',
+  `estado` varchar(45) NOT NULL,
   `comentarioEncargado` varchar(1000) DEFAULT NULL,
   `legajoEncargado` varchar(6) DEFAULT NULL,
   `legajoDocente` varchar(6) DEFAULT NULL,

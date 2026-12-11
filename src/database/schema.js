@@ -59,7 +59,7 @@ const computadoraMaquinavirtual = mysqlTable(
 const requerimiento = mysqlTable('requerimiento', {
   idRequerimiento: int('idRequerimiento').autoincrement().primaryKey(),
   tipoRequerimiento: varchar('tipoRequerimiento', { length: 45 }).notNull(),
-  estado: varchar('estado', { length: 45 }).notNull().default('En revision'),
+  estado: varchar('estado', { length: 45 }).notNull(), // sin default: un insert sin estado tiene que fallar
   comentarioEncargado: varchar('comentarioEncargado', { length: 1000 }),
   legajoEncargado: varchar('legajoEncargado', { length: 6 }).references(() => usuario.legajo),
   legajoDocente: varchar('legajoDocente', { length: 6 }).references(() => usuario.legajo),
